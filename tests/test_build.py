@@ -111,6 +111,13 @@ class GeneratedHtmlTests(unittest.TestCase):
         ):
             self.assertIn(expected, self.source)
 
+    def test_impostor_without_hint_does_not_see_category(self):
+        # Con la pista desactivada, la carta del impostor no muestra ni la
+        # pista ni la categoría; la categoría solo es el sustituto cuando la
+        # pista está activada pero la palabra no trae una.
+        self.assertIn("S.cfg.hint?(g.hint?", self.source)
+        self.assertNotIn("g.hint&&S.cfg.hint?", self.source)
+
     def test_resume_never_opens_secret_card_directly(self):
         self.assertIn("at==='card'", self.source)
         self.assertIn("return go('pass')", self.source)

@@ -405,7 +405,7 @@ setup(){S.cfg.imp=Math.min(S.cfg.imp,maxImp());const c=S.cfg;
   const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-a="seg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k])===String(v)}">${l}</button>`).join('')}</div>`;
   return{bg:PINK,html:`<div class="in">${bar('','players')}<h2 tabindex="-1">Preparad la partida</h2>
 <div class="box"><div class="row"><div><h3>Impostores</h3><p id="impNote"></p></div><div class="step"><button data-a="imp" data-v="-1" aria-label="Menos">−</button><output id="impN">${c.imp}</output><button data-a="imp" data-v="1" aria-label="Más">+</button></div></div>
-<div class="row"><div><h3>Pista para el impostor</h3><p>Ve una palabra que le orienta un poco</p></div><button class="sw" role="switch" aria-checked="${c.hint}" aria-label="Pista para el impostor" data-a="hint"></button></div></div>
+<div class="row"><div><h3>Pista para el impostor</h3><p>Ve una palabra que le orienta un poco. Si está desactivada, no ve ni la categoría</p></div><button class="sw" role="switch" aria-checked="${c.hint}" aria-label="Pista para el impostor" data-a="hint"></button></div></div>
 <div class="box"><h3>Tiempo de debate</h3>${seg('time',[[60,'1 min'],[180,'3 min'],[300,'5 min'],[0,'Sin límite']])}<h3>Votación</h3>${seg('vote',[['open','Señalando a la vez'],['secret','Secreta, con el móvil']])}</div>
 <div class="box"><div class="row"><h3>Categorías</h3><button class="lnk" data-a="allC" id="allC"></button></div><div class="cats" id="cats"></div><button class="add" data-a="mine">Añadir mis palabras</button></div>
 <div class="cta"><button class="btn" data-a="deal" id="nx">Repartir</button></div></div>`,on:drawC}},
@@ -416,7 +416,7 @@ pass(){const g=S.g,p=P(g.recheck??g.alive[g.i]),v=!g.recheck&&g.phase==='vote';
 
 card(){const g=S.g,p=P(g.recheck??g.alive[g.i]),imp=g.imps.includes(p.id),last=g.i===g.alive.length-1;
   // Mismo fondo para todos: el brillo de la pantalla no delata al impostor.
-  const sec=imp?`${ch(p.look,'masked')}<div class="big">Eres el impostor</div>${g.hint&&S.cfg.hint?`<p class="hint">Pista: ${esc(g.hint)}</p>`:`<p>Categoría: ${esc(g.cat)}</p>`}<p>${g.imps.length>1?`Sois ${g.imps.length}, pero no sabes quién más lo es.`:'Disimula y descubre la palabra.'}</p>`
+  const sec=imp?`${ch(p.look,'masked')}<div class="big">Eres el impostor</div>${S.cfg.hint?(g.hint?`<p class="hint">Pista: ${esc(g.hint)}</p>`:`<p>Categoría: ${esc(g.cat)}</p>`):''}<p>${g.imps.length>1?`Sois ${g.imps.length}, pero no sabes quién más lo es.`:'Disimula y descubre la palabra.'}</p>`
    :`${ch(p.look)}<p>La palabra secreta es</p><div class="big">${esc(g.word)}</div><p>Categoría: ${esc(g.cat)}</p>`;
   return{bg:col(p.look)[0],html:`<div class="in">${bar(g.recheck?'Consulta privada':dots(g.i,g.alive.length))}<h2 tabindex="-1">${esc(nm(p))}, mira tras el telón</h2>
 <div class="stage" role="button" tabindex="0" aria-label="Mantén pulsado para ver tu carta"><div class="sec" aria-live="polite"></div><div class="half l folds"></div><div class="half r folds"></div><div class="val"></div><div class="tell">Mantén pulsado</div></div>
