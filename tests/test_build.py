@@ -19,9 +19,10 @@ build = load_build()
 class WordsValidationTests(unittest.TestCase):
     def test_real_word_bank_is_valid(self):
         words = build.load_words()
-        self.assertEqual(len(words), 11)
-        self.assertEqual(sum(len(pairs) for pairs in words.values()), 264)
+        self.assertEqual(len(words), 12)
+        self.assertEqual(sum(len(pairs) for pairs in words.values()), 288)
         self.assertEqual(len(words["Navidad"]), 24)
+        self.assertEqual(len(words["Marvel"]), 24)
 
     def test_same_word_allowed_in_different_categories(self):
         words = {
