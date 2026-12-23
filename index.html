@@ -249,7 +249,8 @@ textarea{width:100%;min-height:190px;border:2px solid var(--ink);border-radius:1
 "Famosos": [["Rafa Nadal", "Rituales"], ["Shakira", "Caderas"], ["Leo Messi", "Zurda"], ["Rosalía", "Uñas"], ["Albert Einstein", "Pelo"], ["Cleopatra", "Nariz"], ["Michael Jackson", "Guante"], ["Pablo Picasso", "Ángulos"], ["Frida Kahlo", "Autorretrato"], ["Cristiano Ronaldo", "Celebración"], ["Marilyn Monroe", "Vestido"], ["Napoleón", "Estatura"], ["Charles Chaplin", "Bastón"], ["Salvador Dalí", "Bigote"], ["Beyoncé", "Reina"], ["Antonio Banderas", "Málaga"], ["Penélope Cruz", "Óscar"], ["Freddie Mercury", "Escenario"], ["Leonardo da Vinci", "Inventos"], ["Elvis Presley", "Tupé"], ["Usain Bolt", "Segundos"], ["Cristóbal Colón", "Error"], ["Julio Iglesias", "Memes"], ["Fernando Alonso", "Paciencia"]],
 "Deportes y ocio": [["Fútbol", "Pasión"], ["Ajedrez", "Silencio"], ["Surf", "Esperar"], ["Boxeo", "Guardia"], ["Yoga", "Respirar"], ["Pádel", "Cristal"], ["Karaoke", "Vergüenza"], ["Esquí", "Caída"], ["Golf", "Caminar"], ["Escalada", "Dedos"], ["Póker", "Cara"], ["Pesca", "Paciencia"], ["Maratón", "Muro"], ["Baloncesto", "Altura"], ["Bolos", "Zapatos"], ["Tenis", "Cortesía"], ["Natación", "Gorro"], ["Ciclismo", "Siesta"], ["Parchís", "Venganza"], ["Buceo", "Presión"], ["Escondite", "Contar"], ["Videojuegos", "Una más"], ["Puzle", "Bordes"], ["Paracaidismo", "Confianza"]],
 "Vida cotidiana": [["Boda", "Discurso"], ["Cumpleaños", "Deseo"], ["Atasco", "Claxon"], ["Resaca", "Promesa"], ["Mudanza", "Cajas"], ["Siesta", "Sofá"], ["Lunes", "Ánimo"], ["Examen", "Nervios"], ["Primera cita", "Expectativa"], ["Dieta", "Mañana"], ["Nochevieja", "Atragantarse"], ["Ducha", "Cantar"], ["Entrevista de trabajo", "Defectos"], ["Cuñado", "Opinión"], ["Grupo de WhatsApp", "Silenciar"], ["Factura de la luz", "Susto"], ["Cola del baño", "Baile"], ["Wifi", "Contraseña"], ["Gripe", "Manta"], ["Selfi", "Brazo"], ["Tatuaje", "Para siempre"], ["Vecino", "Pared"], ["Lotería", "Ilusión"], ["Vacaciones", "Contador"]],
-"Fantasía e historia": [["Vampiro", "Invitación"], ["Dragón", "Tesoro"], ["Sirena", "Canto"], ["Fantasma", "Asunto pendiente"], ["Zombi", "Hambre"], ["Unicornio", "Pureza"], ["Bruja", "Escoba"], ["Momia", "Vendas"], ["Robot", "Obediencia"], ["Extraterrestre", "Visita"], ["Pirámide", "Misterio"], ["Samurái", "Honor"], ["Vikingo", "Barco"], ["Caballero", "Armadura"], ["Pirata", "Loro"], ["Hombre lobo", "Calendario"], ["Genio de la lámpara", "Tres"], ["Caballo de Troya", "Regalo"], ["Dinosaurio", "Meteorito"], ["Muralla china", "Larga"], ["Papá Noel", "Una noche"], ["Ratoncito Pérez", "Moneda"], ["Coliseo", "Espectáculo"], ["Minotauro", "Perderse"]]
+"Fantasía e historia": [["Vampiro", "Invitación"], ["Dragón", "Tesoro"], ["Sirena", "Canto"], ["Fantasma", "Asunto pendiente"], ["Zombi", "Hambre"], ["Unicornio", "Pureza"], ["Bruja", "Escoba"], ["Momia", "Vendas"], ["Robot", "Obediencia"], ["Extraterrestre", "Visita"], ["Pirámide", "Misterio"], ["Samurái", "Honor"], ["Vikingo", "Barco"], ["Caballero", "Armadura"], ["Pirata", "Loro"], ["Hombre lobo", "Calendario"], ["Genio de la lámpara", "Tres"], ["Caballo de Troya", "Regalo"], ["Dinosaurio", "Meteorito"], ["Muralla china", "Larga"], ["Papá Noel", "Una noche"], ["Ratoncito Pérez", "Moneda"], ["Coliseo", "Espectáculo"], ["Minotauro", "Perderse"]],
+"Navidad": [["Árbol de Navidad", "Esquina"], ["Belén", "Figuras"], ["Trineo", "Nieve"], ["Reyes Magos", "Cabalgata"], ["Villancico", "Coro"], ["Pandereta", "Ritmo"], ["Mazapán", "Almendra"], ["Polvorón", "Polvo"], ["Roscón de Reyes", "Sorpresa"], ["Nochebuena", "Mesa larga"], ["Campanadas", "Doce"], ["Cotillón", "Confeti"], ["Lotería de Navidad", "Décimo"], ["El Gordo", "Bombo"], ["Reno", "Cuernos"], ["Muñeco de nieve", "Zanahoria"], ["Mercadillo navideño", "Puestos"], ["Carta a los Reyes", "Buzón"], ["Amigo invisible", "Sorteo"], ["Aguinaldo", "Sobre"], ["Misa del Gallo", "Medianoche"], ["Estrella de Belén", "Guía"], ["Sobremesa", "Café"], ["Día de los Inocentes", "Broma"]]
 }
 </script>
 
@@ -267,7 +268,7 @@ const BASE=JSON.parse($('#words').textContent), MINE='Mis palabras';
 /* ---------- estado ---------- */
 const KEY='impostor-v1';
 let S={scr:'home',seq:4,players:[0,1,2,3].map(i=>({id:i,name:'',look:i,pts:0})),
-  cfg:{cats:Object.keys(BASE),imp:1,hint:true,time:180,vote:'open'},mine:'',used:[],mute:false,vibrate:true,g:null};
+  cfg:{cats:Object.keys(BASE),seenCats:Object.keys(BASE),imp:1,hint:true,time:180,vote:'open'},mine:'',used:[],mute:false,vibrate:true,g:null};
 // Una línea por palabra: "palabra <tab , ;> pista". Es lo que sale al copiar dos columnas de una hoja de cálculo.
 const parseMine=t=>String(t||'').split(/\r?\n/).map(l=>{const m=l.trim().match(/^([^\t;,]+)[\t;,]*\s*(.*)$/);return m&&[m[1].trim(),m[2].trim()]}).filter(x=>x&&x[0]);
 const bank=()=>{const m=parseMine(S.mine);return m.length?{...BASE,[MINE]:m}:BASE};
@@ -291,7 +292,8 @@ const adopt=d=>{
   const rawCfg=isObj(d.cfg)?d.cfg:{};
   let cats=Array.isArray(rawCfg.cats)?[...new Set(rawCfg.cats.filter(c=>validCats.has(c)))]:Object.keys(BASE);
   if(Array.isArray(rawCfg.cats)&&rawCfg.cats.length&&!cats.length)cats=Object.keys(BASE);
-  const cfg={cats,imp:int(rawCfg.imp,1,1,maxImpFor(players.length)),hint:rawCfg.hint!==false,
+  const seenCats=Array.isArray(rawCfg.seenCats)?[...new Set(rawCfg.seenCats.filter(c=>validCats.has(c)))]:Object.keys(BASE).filter(c=>c!=='Navidad');
+  const cfg={cats,seenCats,imp:int(rawCfg.imp,1,1,maxImpFor(players.length)),hint:rawCfg.hint!==false,
     time:[0,60,180,300].includes(+rawCfg.time)?+rawCfg.time:180,vote:rawCfg.vote==='secret'?'secret':'open'};
   const idList=x=>Array.isArray(x)?[...new Set(x.map(v=>int(v,-1,-1,1e9)).filter(v=>ids.has(v)))]:[];
   let g=null;
@@ -495,9 +497,11 @@ function countP(){
   const reset=$('#resetScore');if(reset)reset.hidden=!S.players.some(p=>p.pts>0);
   const dup=duplicateNames(),warn=$('#dupWarn');
   if(warn){warn.hidden=!dup.length;warn.textContent=dup.length?`Hay nombres repetidos (${dup.join(', ')}). Podéis seguir, pero será más fácil confundiros al votar.`:''}}
-function drawC(){const b=bank(),k=Object.keys(b);S.cfg.cats=S.cfg.cats.filter(c=>b[c]);const all=S.cfg.cats.length===k.length;
+function drawC(){const b=bank(),k=Object.keys(b);S.cfg.seenCats=(S.cfg.seenCats||[]).filter(c=>b[c]);
+  k.filter(c=>BASE[c]&&!S.cfg.seenCats.includes(c)).forEach(c=>{S.cfg.seenCats.push(c);if(!S.cfg.cats.includes(c))S.cfg.cats.push(c)});
+  S.cfg.cats=S.cfg.cats.filter(c=>b[c]);const all=S.cfg.cats.length===k.length;
   $('#cats').innerHTML=k.map((c,i)=>`<button data-a="cat" data-c="${esc(c)}" style="--c:${col(i)[0]}" aria-pressed="${S.cfg.cats.includes(c)}">${esc(c)}<small>${b[c].length} ${b[c].length===1?'palabra':'palabras'}</small></button>`).join('');
-  $('#allC').textContent=all?'Quitar todas':'Elegir todas';stepI();readyC()}
+  $('#allC').textContent=all?'Quitar todas':'Elegir todas';stepI();readyC();save()}
 function readyC(){const n=$('.setup:last-child #nx');n.disabled=!S.cfg.cats.length;n.textContent=S.cfg.cats.length?'Repartir':'Elegid una categoría'}
 function stepI(){const[a,b]=$$('.step button'),rec=recommendedImp();a.disabled=S.cfg.imp<2;b.disabled=S.cfg.imp>=maxImp();$('#impN').textContent=S.cfg.imp;
   $('#impNote').textContent=S.cfg.imp>rec?`Modo caótico: recomendado ${rec} con ${S.players.length} jugadores. Una eliminación inocente puede decidir la partida.`:`Recomendado: ${rec} con ${S.players.length} jugadores · Máximo: ${maxImp()}`}

@@ -38,7 +38,7 @@ El build valida `words.json`: cada categoría debe tener parejas `[palabra, pist
 python3 -m unittest discover -s tests -v
 ```
 
-El workflow de GitHub Actions ejecuta estas pruebas, comprueba la sintaxis JavaScript y verifica que `index.html` coincide con el resultado de regenerarlo.
+Ejecuta estas pruebas antes de subir cambios. También conviene comprobar la sintaxis JavaScript y regenerar `index.html` para verificar que coincide con las fuentes.
 
 ## Cambiar las palabras
 
