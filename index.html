@@ -25,6 +25,7 @@
 html,body{height:100%;height:100dvh}
 body{margin:0;background:var(--red);color:var(--ink);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
 #root{position:fixed;inset:0;overflow:hidden}
+:fullscreen{background:var(--red)}:-webkit-full-screen{background:var(--red)}
 .scr{position:absolute;inset:0;overflow:hidden auto;background:var(--bg);overscroll-behavior:contain;scroll-padding-top:calc(12px + env(safe-area-inset-top));scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .in{min-height:100%;max-width:500px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
@@ -369,11 +370,17 @@ ${e.map(([x,y,r])=>`<g class="eye" style="animation-delay:${dl}s"><circle cx="${
 const I={x:'<path d="M5 5l14 14M19 5 5 19"/>',back:'<path d="M15 4 7 12l8 8"/>',up:'<path d="m5 15 7-7 7 7"/>',down:'<path d="m5 9 7 7 7-7"/>',
  snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9q3 3 0 6"/>',mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
  vib:'<rect x="9" y="4" width="6" height="16" rx="2"/><path d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4"/>',
- novib:'<rect x="9" y="4" width="6" height="16" rx="2"/><path d="m3 3 18 18"/>'};
-const ico=(i,a,l)=>`<button class="ico" data-a="${a}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></button>`;
+ novib:'<rect x="9" y="4" width="6" height="16" rx="2"/><path d="m3 3 18 18"/>',
+ full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ exitFull:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'};
+const ico=(i,a,l)=>`<button class="ico" data-a="${a}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></button>`;
 const muteB=()=>ico(S.mute?'mute':'snd','mute',S.mute?'Activar el sonido':'Silenciar');
 const vibB=()=>ico(S.vibrate?'vib':'novib','vibrate',S.vibrate?'Desactivar la vibración':'Activar la vibración');
-const bar=(mid='',back)=>`<div class="bar">${back?ico('back',back,'Volver'):ico('x','quit','Salir de la partida')}${mid.startsWith('<')?mid:`<span>${mid}</span>`}${vibB()}${muteB()}</div>`;
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsB=()=>ico(isFs()?'exitFull':'full','fullscreen',isFs()?'Salir de pantalla completa':'Pantalla completa');
+const syncFs=()=>$$('[data-a="fullscreen"]').forEach(b=>{const l=isFs()?'Salir de pantalla completa':'Pantalla completa';
+  b.setAttribute('aria-label',l);b.title=l;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${I[isFs()?'exitFull':'full']}</svg>`});
+const bar=(mid='',back)=>`<div class="bar">${back?ico('back',back,'Volver'):ico('x','quit','Salir de la partida')}${mid.startsWith('<')?mid:`<span>${mid}</span>`}${fsB()}${vibB()}${muteB()}</div>`;
 const dots=(i,n)=>`<div class="dots" role="img" aria-label="${i+1} de ${n}">${Array.from({length:n},(_,k)=>`<b class="${k<=i?'on':''}"></b>`).join('')}</div>`;
 const fit=e=>{if(!e)return;let z=parseFloat(getComputedStyle(e).fontSize);e.style.overflowWrap='normal';
   while(z>17&&(e.scrollWidth>e.clientWidth+1||e.offsetWidth>e.parentElement.clientWidth))e.style.fontSize=--z+'px';e.style.overflowWrap='anywhere'};
@@ -384,7 +391,7 @@ const RED='#e23a26',INK='#2a0d18',YEL='#ffc629',PAP='#fff3e4',PINK='#ff9ebb';
 const V={
 home(){
   const back=[[2,13,10,24],[6,36,14,23],[4,64,14,23],[1,87,10,24]],front=[[7,10,-4,30],[5,32,-5,31],[0,55,-6,36],[3,82,-4,31]];
-  return{bg:RED,cls:'home',html:`<div class="folds"></div><div class="in"><div class="bar"><span></span>${vibB()}${muteB()}</div>
+  return{bg:RED,cls:'home',html:`<div class="folds"></div><div class="in"><div class="bar"><span></span>${fsB()}${vibB()}${muteB()}</div>
 <div class="title"><h1 tabindex="-1"><small>El juego del</small>impostor</h1><p>Todos conocen la palabra secreta menos los impostores. Descubridlos antes de que os engañen.</p></div>
 <div class="crowd"><i></i>${[...back,...front].map(([k,x,b,w],i)=>`<button data-a="poke" aria-label="Personaje" tabindex="-1" style="left:${x-w/2}%;bottom:${i<4?b+17:b}%;width:${w}%">${ch(k)}</button>`).join('')}</div>
 <div class="floor"><div>${S.g?`<button class="btn y" data-a="resume">Continuar la partida</button><button class="btn p" data-a="players">Partida nueva</button>`:`<button class="btn y" data-a="players">Jugar</button>`}<button class="lnk" data-a="rules">Cómo se juega</button></div></div></div>`,
@@ -594,6 +601,21 @@ const A={
     if(at==='card'||at==='vote'&&S.g.phase==='vote')return go('pass');
     go(['pass','debate','vote','tally','reveal','recheckPick'].includes(at)?at:'pass')},
   poke(b){hop(b)},
+  async fullscreen(){
+    const el=document.documentElement;
+    try{
+      if(isFs()){
+        if(document.exitFullscreen)await document.exitFullscreen();
+        else document.webkitExitFullscreen();
+      }else if(el.requestFullscreen){
+        try{await el.requestFullscreen({navigationUI:'hide'})}
+        catch{await el.requestFullscreen()}
+      }else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+      else throw new Error('fullscreen no disponible');
+    }catch{
+      open(`<h2 id="dt">Pantalla completa no disponible</h2><p>Este navegador no permite poner el juego a pantalla completa desde la página. En iPhone y iPad, añádelo a la pantalla de inicio y ábrelo desde ahí para jugar sin las barras del navegador.</p><button class="btn" data-a="close">Entendido</button>`);
+    }
+    syncFs()},
   mute(b){S.mute=!S.mute;save();b.outerHTML=muteB();snd.tap()},
   vibrate(b){S.vibrate=!S.vibrate;save();b.outerHTML=vibB();if(S.vibrate)buzz(25)},
   resetScore(){
@@ -654,6 +676,8 @@ const A={
   guess(b){+b.dataset.v?finish('imp','guess'):out()},inno(){out()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||b.closest('[inert]'))return;if(b.dataset.a!=='mute')snd.tap();A[b.dataset.a]?.(b)});
+document.addEventListener('fullscreenchange',syncFs);
+document.addEventListener('webkitfullscreenchange',syncFs);
 
 /* ---------- arranque ---------- */
 const boot=d=>{

@@ -102,6 +102,12 @@ class GeneratedHtmlTests(unittest.TestCase):
             "tieOpen",
             "usedKey",
             "vibrate",
+            "fullscreen",
+            "requestFullscreen",
+            "exitFullscreen",
+            "fullscreenchange",
+            "Pantalla completa",
+            "Salir de pantalla completa",
         ):
             self.assertIn(expected, self.source)
 
