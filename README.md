@@ -1,21 +1,55 @@
 # El juego del impostor
 
-Juego de fiesta para 3 a 20 personas con un solo móvil. Todo está en `index.html`: no necesita servidor, base de datos ni conexión.
+Juego de fiesta para 3 a 20 personas con un solo móvil. Todos conocen la palabra secreta menos los impostores: dad pistas por turnos, debatid, votad y descubridlos.
+
+El juego principal está en `index.html` y no necesita servidor ni base de datos. Publicado con GitHub Pages también se puede instalar como PWA y seguir jugando sin conexión tras la primera visita.
 
 ## Publicarlo con GitHub Pages
 
 En el repositorio: Settings > Pages > Deploy from a branch > `main` y `/ (root)` > Save.
 
+Para que la instalación y el modo sin conexión funcionen, deben publicarse junto a `index.html`:
+
+- `manifest.webmanifest`
+- `sw.js`
+- `icons/icon.svg`
+
+El `index.html` suelto sigue funcionando sin esos archivos; simplemente no se registrará el service worker.
+
+## Desarrollo
+
+La fuente editable está en `src/`:
+
+- `src/src.html`: interfaz, estilos y lógica del juego.
+- `src/words.json`: categorías, palabras secretas y pistas.
+- `src/fonts/`: tipografías Dela Gothic One y Figtree (SIL Open Font License), que se incrustan en el HTML final.
+
+Tras cambiar `src/src.html` o `src/words.json`, regenera el archivo publicable:
+
+```bash
+python3 src/build.py
+```
+
+El build valida `words.json`: cada categoría debe tener parejas `[palabra, pista]` con textos no vacíos, la pista no puede ser igual que la palabra y una palabra no puede repetirse dentro de la misma categoría. Sí puede aparecer en categorías distintas, como «Tiburón» en Animales y en Cine y series.
+
+## Pruebas
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+El workflow de GitHub Actions ejecuta estas pruebas, comprueba la sintaxis JavaScript y verifica que `index.html` coincide con el resultado de regenerarlo.
+
 ## Cambiar las palabras
 
-En `index.html`, busca `id="words"`. Es un JSON con este formato:
+Edita `src/words.json` con este formato:
 
 ```json
 { "Comida": [["Paella", "Domingo"], ["Sushi", "Precisión"]] }
 ```
 
-El primer texto es la palabra secreta y el segundo, la pista que ve el impostor. También se pueden añadir palabras desde el propio juego, en los ajustes de la partida.
+El primer texto es la palabra secreta y el segundo, la pista que ve el impostor. También se pueden añadir palabras desde el propio juego, en los ajustes de la partida; se guardan solo en ese móvil.
 
-Tipografías: Dela Gothic One y Figtree (SIL Open Font License).
+## Marcador
 
-`src/` contiene las piezas por separado. Tras cambiar `src/src.html` o `src/words.json`, ejecuta `python3 src/build.py` para regenerar `index.html`.
+Los puntos se conservan entre rondas en el mismo móvil. Se pueden reiniciar desde la pantalla de resultado o desde la lista de jugadores, sin borrar nombres, personajes ni ajustes.
