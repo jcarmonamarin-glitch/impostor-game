@@ -280,7 +280,7 @@ const adopt=d=>{
   const rawCfg=isObj(d.cfg)?d.cfg:{};
   let cats=Array.isArray(rawCfg.cats)?[...new Set(rawCfg.cats.filter(c=>validCats.has(c)))]:Object.keys(BASE);
   if(Array.isArray(rawCfg.cats)&&rawCfg.cats.length&&!cats.length)cats=Object.keys(BASE);
-  const seenCats=Array.isArray(rawCfg.seenCats)?[...new Set(rawCfg.seenCats.filter(c=>validCats.has(c)))]:Object.keys(BASE).filter(c=>c!=='Navidad');
+  const seenCats=Array.isArray(rawCfg.seenCats)?[...new Set(rawCfg.seenCats.filter(c=>validCats.has(c)))]:Object.keys(BASE).filter(c=>!['Navidad','Marvel','Años 90','Años 2000','Disney'].includes(c));
   const cfg={cats,seenCats,imp:int(rawCfg.imp,1,1,maxImpFor(players.length)),hint:rawCfg.hint!==false,
     time:[0,60,180,300].includes(+rawCfg.time)?+rawCfg.time:180,vote:rawCfg.vote==='secret'?'secret':'open'};
   const idList=x=>Array.isArray(x)?[...new Set(x.map(v=>int(v,-1,-1,1e9)).filter(v=>ids.has(v)))]:[];
