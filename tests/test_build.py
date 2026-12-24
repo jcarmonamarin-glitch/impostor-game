@@ -121,6 +121,23 @@ class GeneratedHtmlTests(unittest.TestCase):
         self.assertIn("S.cfg.hint?(g.hint?", self.source)
         self.assertNotIn("g.hint&&S.cfg.hint?", self.source)
 
+    def test_remote_word_bank_update(self):
+        # Al arrancar se intenta descargar src/words.json del repositorio
+        # (relativo en la web, absoluto en la APK embebida), se valida antes
+        # de sustituir el banco y se cachea en localStorage; sin conexión
+        # se juega con la caché o con las palabras embebidas.
+        for expected in (
+            "https://jcarmonamarin-glitch.github.io/impostor-game/src/words.json",
+            "'src/words.json'",
+            "validWords",
+            "applyWords",
+            "fetchWords();",
+            "impostor-words-v1",
+            "AbortController",
+            "cache:'no-cache'",
+        ):
+            self.assertIn(expected, self.source)
+
     def test_resume_never_opens_secret_card_directly(self):
         self.assertIn("at==='card'", self.source)
         self.assertIn("return go('pass')", self.source)

@@ -251,7 +251,38 @@ const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const root=$('#root'), dlg=$('#dlg');
-const BASE=JSON.parse($('#words').textContent), MINE='Mis palabras';
+let BASE=JSON.parse($('#words').textContent);const MINE='Mis palabras';
+/* Banco de palabras actualizable: al arrancar se intenta descargar
+   src/words.json del repositorio (ruta relativa en la web; URL absoluta en
+   la APK, cuyo index.html va embebido). Si la descarga es válida sustituye
+   al banco embebido y se guarda en localStorage como caché; sin conexión
+   se usa la caché y, si no hay, las palabras embebidas. Así, cambiar las
+   palabras en el repo no exige una APK nueva. */
+const WORDS_KEY='impostor-words-v1';
+const WORDS_URL='https://jcarmonamarin-glitch.github.io/impostor-game/src/words.json';
+const validWords=w=>{
+  if(!w||typeof w!=='object'||Array.isArray(w))return false;
+  const cats=Object.entries(w);if(!cats.length||cats.length>100)return false;
+  let total=0;
+  for(const[cat,pairs]of cats){
+    if(!cat.trim()||cat.length>80||!Array.isArray(pairs)||!pairs.length)return false;
+    const seen=new Set();
+    for(const p of pairs){
+      if(!Array.isArray(p)||p.length!==2)return false;
+      const[word,hint]=p;
+      if(typeof word!=='string'||typeof hint!=='string'||!word.trim()||!hint.trim())return false;
+      if(word.length>120||hint.length>120)return false;
+      const k=word.trim().toLocaleLowerCase('es');
+      if(k===hint.trim().toLocaleLowerCase('es')||seen.has(k))return false;
+      seen.add(k);if(++total>20000)return false;
+    }
+  }
+  return true};
+const wordCount=w=>Object.values(w).reduce((n,p)=>n+p.length,0);
+try{const cached=JSON.parse(localStorage.getItem(WORDS_KEY));
+  // La caché solo manda si no es más antigua que el banco embebido
+  // (p. ej. tras instalar una APK con palabras más nuevas).
+  if(validWords(cached)&&wordCount(cached)>=wordCount(BASE))BASE=cached}catch{}
 
 /* ---------- estado ---------- */
 const KEY='impostor-v1';
@@ -310,6 +341,30 @@ const adopt=d=>{
 };
 try{adopt(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// Sustituye el banco por uno descargado y válido, lo cachea y refresca la
+// selección: las categorías nuevas entran seleccionadas y se respetan las
+// deselecciones del usuario (seenCats). No toca una partida en curso.
+const applyWords=w=>{
+  BASE=w;try{localStorage.setItem(WORDS_KEY,JSON.stringify(w))}catch{}
+  const b=bank();
+  S.cfg.seenCats=(S.cfg.seenCats||[]).filter(c=>b[c]);
+  S.cfg.cats=S.cfg.cats.filter(c=>b[c]);
+  Object.keys(BASE).filter(c=>!S.cfg.seenCats.includes(c))
+    .forEach(c=>{S.cfg.seenCats.push(c);if(!S.cfg.cats.includes(c))S.cfg.cats.push(c)});
+  if(S.scr==='setup'&&$('#cats'))drawC();else save()};
+const fetchWords=async()=>{
+  const urls=/^https?:$/.test(location.protocol)?['src/words.json',WORDS_URL]:[WORDS_URL];
+  for(const url of urls){
+    try{
+      const ctl='AbortController'in window?new AbortController():null;
+      const timer=ctl?setTimeout(()=>ctl.abort(),6000):null;
+      const res=await fetch(url,{cache:'no-cache',signal:ctl?.signal});
+      if(timer)clearTimeout(timer);
+      if(!res.ok)continue;
+      const w=await res.json();
+      if(validWords(w)){applyWords(w);return}
+    }catch{/* sin conexión o datos inválidos: se sigue con caché/embebidas */}
+  }};
 
 const P=id=>S.players.find(p=>p.id===id);
 const nm=p=>p.name.trim()||'Jugador '+(S.players.indexOf(p)+1);
@@ -678,6 +733,7 @@ const boot=d=>{
   go('home',true)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
+fetchWords(); // en segundo plano: nunca bloquea el arranque
 if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }

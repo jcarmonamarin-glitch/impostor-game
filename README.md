@@ -50,6 +50,8 @@ Edita `src/words.json` con este formato:
 
 El primer texto es la palabra secreta y el segundo, la pista que ve el impostor. También se pueden añadir palabras desde el propio juego, en los ajustes de la partida; se guardan solo en ese móvil.
 
+Al arrancar, el juego intenta descargar el `src/words.json` publicado en GitHub Pages y, si es válido, lo usa en lugar del banco embebido en `index.html`, guardando una copia en el móvil como caché. Sin conexión se juega con la última copia descargada o, si nunca se descargó ninguna, con las palabras embebidas. Así, actualizar las palabras en el repositorio llega también a la APK sin tener que reinstalarla; solo los cambios de código del juego exigen una APK nueva.
+
 ## Marcador
 
 Los puntos se conservan entre rondas en el mismo móvil. Se pueden reiniciar desde la pantalla de resultado o desde la lista de jugadores, sin borrar nombres, personajes ni ajustes.
