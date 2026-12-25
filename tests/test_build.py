@@ -99,8 +99,6 @@ class GeneratedHtmlTests(unittest.TestCase):
             "duplicateNames",
             "recommendedImp",
             "Modo caótico",
-            "updateTurn",
-            "nextTurn",
             "recheckPick",
             "voteCounts",
             "tieSecret",
@@ -140,9 +138,102 @@ class GeneratedHtmlTests(unittest.TestCase):
         ):
             self.assertIn(expected, self.source)
 
-    def test_resume_never_opens_secret_card_directly(self):
-        self.assertIn("at==='card'", self.source)
-        self.assertIn("return go('pass')", self.source)
+    def test_card_screen_next_button_always_enabled(self):
+        # En el reparto solo hay dos acciones: mantener pulsado el telón
+        # para ver la carta y «Siguiente» abajo, siempre visible y activo
+        # (también para la última persona), sin «Lo tengo».
+        self.assertIn(
+            '<button class="btn" data-a="seen">'
+            "${g.recheck?'Ya la recuerdo':'Siguiente'}</button>",
+            self.source,
+        )
+        self.assertNotIn("Listo, ya estamos todos", self.source)
+        self.assertNotIn("Lo tengo", self.source)
+
+    def test_remember_word_button_always_available_in_game(self):
+        # El botón «Recordar mi palabra» está en debate, votación y
+        # recuento, y la consulta privada vuelve a la pantalla de origen
+        # sin perder el estado de la votación ni el temporizador.
+        self.assertGreaterEqual(self.source.count("Recordar mi palabra"), 3)
+        for expected in (
+            "recheckReturn",
+            "['debate','vote','tally'].includes(S.scr)",
+            "const back=g.recheckReturn||'debate'",
+            "recheckWasRunning",
+        ):
+            self.assertIn(expected, self.source)
+
+    def test_game_menu_restart_and_new_round(self):
+        # Menú siempre visible en la barra durante la partida: ronda nueva
+        # con los mismos jugadores o empezar de nuevo en la configuración,
+        # ambos con confirmación y conservando el marcador.
+        for expected in (
+            "gameMenu",
+            "newRoundAsk",
+            "newRoundYes",
+            "restartGameAsk",
+            "restartGameYes",
+            "Ronda nueva o empezar de nuevo",
+            "inGame()",
+        ):
+            self.assertIn(expected, self.source)
+
+    def test_no_intermediate_pass_screen(self):
+        # Sin pantalla intermedia de paso: los telones de carta salen uno
+        # tras otro, con el nombre en grande arriba y «Siguiente» abajo.
+        # Igual en la votación secreta y en la reconsulta de palabra.
+        for forbidden in (
+            "'pass'",
+            "Le toca a",
+            "Le toca votar a",
+            "Que no mire nadie más",
+            "toCard",
+            "toVote",
+        ):
+            self.assertNotIn(forbidden, self.source)
+        for expected in (
+            "if(++g.i<g.alive.length)go('card');else{g.phase='talk';g.i=0;go('debate')}",
+            "recheckGo(){S.g.recheck=chosen();save();go('card')}",
+            "if(++g.i<g.alive.length)return go('vote');",
+            '<h2 class="big" tabindex="-1">${esc(nm(p))}</h2>',
+        ):
+            self.assertIn(expected, self.source)
+
+    def test_debate_has_no_turn_guide_but_keeps_random_starter(self):
+        # Sin guía de turnos en el debate: ni botón «Siguiente turno» ni
+        # indicador de a quién le toca hablar. Se conserva la animación
+        # aleatoria de quién empieza y el debate queda libre, con
+        # temporizador, «Ir a votar» y «Recordar mi palabra». Los estados
+        # guardados antiguos con turnStep se ignoran al cargar.
+        for forbidden in (
+            "Siguiente turno",
+            "nextTurn",
+            "updateTurn",
+            "turnStep",
+            "turnBox",
+            "Turno de",
+            "por turnos",
+        ):
+            self.assertNotIn(forbidden, self.source)
+        for expected in (
+            "¿Quién empieza?",
+            "ring.classList.add('spin')",
+            "g.starter=+f[w].dataset.id",
+            "'Empieza '+nm(p)",
+            "b.textContent='Ir a votar'",
+            "Recordar mi palabra",
+            "starter:alive.includes(+d.g.starter)?+d.g.starter:null",
+        ):
+            self.assertIn(expected, self.source)
+
+    def test_resume_returns_to_card_or_vote_screen(self):
+        # Al continuar, la carta y el voto secreto se reanudan en su
+        # propia pantalla (nombre en grande, secreto tras el telón).
+        self.assertIn(
+            "go(['card','debate','vote','tally','reveal','recheckPick']"
+            ".includes(at)?at:'card')",
+            self.source,
+        )
 
 
 class PwaTests(unittest.TestCase):
